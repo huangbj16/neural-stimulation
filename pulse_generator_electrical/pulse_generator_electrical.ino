@@ -12,6 +12,14 @@
 
 #include "driver/dac.h"
 #include <Adafruit_NeoPixel.h>
+#include <BLEDevice.h>
+#include <BLEUtils.h>
+#include <BLEServer.h>
+#include <BLEClient.h>
+
+#define SERVICE_UUID        "f10016f6-542b-460a-ac8b-bbb0b2010599"
+#define CHARACTERISTIC_UUID "f22535de-5375-44bd-8ca9-d0ea9ff9e410"
+bool deviceConnected = false;
 
 // DAC channel definition
 const dac_channel_t dacChannel = DAC_CHANNEL_1; // DAC1 is on GPIO25
@@ -41,6 +49,34 @@ int stimFrequency = 100;   // Default stimulation frequency in Hz
 // String to store incoming serial data
 String inputString = "";
 boolean stringComplete = false;
+
+class MyCharacteristicCallbacks: public BLECharacteristicCallbacks {
+    void onWrite(BLECharacteristic *pCharacteristic) {
+      inputString = pCharacteristic->getValue();
+      Serial.print("receive new BLE command: ");
+      Serial.println(inputString);
+      stringComplete = true;
+    }
+};
+
+class MyServerCallbacks: public BLEServerCallbacks {
+    void onConnect(BLEServer* pServer, esp_ble_gatts_cb_param_t *param) {
+      Serial.println("connected!");
+      Serial.println(BLEDevice::toString().c_str());
+      char bda_str[18];
+      sprintf(bda_str, "%02X:%02X:%02X:%02X:%02X:%02X", param->connect.remote_bda[0], param->connect.remote_bda[1], param->connect.remote_bda[2], param->connect.remote_bda[3], param->connect.remote_bda[4], param->connect.remote_bda[5]);
+      Serial.println("Device connected with Address: " + String(bda_str));
+      pServer->updateConnParams(param->connect.remote_bda, 0, 0, 0, 100);
+      deviceConnected = true;
+    }
+
+    void onDisconnect(BLEServer* pServer) {
+      Serial.println("disconnected!");
+      delay(500);
+      deviceConnected = false;
+      BLEDevice::startAdvertising();
+    }
+};
 
 void setup() {
   // Initialize serial communication
@@ -75,35 +111,34 @@ void setup() {
   Serial.print("Current frequency: ");
   Serial.print(stimFrequency);
   Serial.println("Hz");
+
+  //BLE setup
+  BLEDevice::init("ESP32-S3 Pulse Generator");
+  BLEServer *pServer = BLEDevice::createServer();
+  pServer->setCallbacks(new MyServerCallbacks());
+  BLEDevice::setMTU(128);
+  BLEService *pService = pServer->createService(SERVICE_UUID);
+  BLECharacteristic *pCharacteristic = pService->createCharacteristic(
+                                         CHARACTERISTIC_UUID,
+                                         BLECharacteristic::PROPERTY_READ |
+                                         BLECharacteristic::PROPERTY_WRITE
+                                       );
+  pCharacteristic->setValue("0");
+  pCharacteristic->setCallbacks(new MyCharacteristicCallbacks());
+  pService->start();
+
+  BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
+  pAdvertising->addServiceUUID(SERVICE_UUID);
+  pAdvertising->setScanResponse(true);
+  BLEDevice::startAdvertising();
 }
 
 void loop() {
-  // Check if complete command is received
-  if (stringComplete) {
+  if(stringComplete){
     processCommand();
-    
-    // Clear the string for next command
-    inputString = "";
     stringComplete = false;
   }
-  
-  // Small delay to prevent CPU hogging
-  delay(50);
-}
-
-// Process serial data
-void serialEvent() {
-  while (Serial.available()) {
-    char inChar = (char)Serial.read();
-    
-    // Add character to input string
-    inputString += inChar;
-    
-    // If newline character is received, set flag
-    if (inChar == '\n') {
-      stringComplete = true;
-    }
-  }
+  delay(1000);
 }
 
 // Process command based on input string
