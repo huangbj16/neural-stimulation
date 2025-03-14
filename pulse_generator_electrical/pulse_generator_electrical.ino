@@ -33,6 +33,7 @@ const int minDacValue = round((minVoltage / dacRefVoltage) * 255);
 const int maxDacValue = round((maxVoltage / dacRefVoltage) * 255);
 // Variable to store current DAC value
 int currentDacValue = minDacValue;
+int currentVoltage;
 
 // NeoPixel configuration
 #define NEOPIXEL_PIN 0     // NeoPixel pin on Feather ESP32 V2
@@ -91,7 +92,8 @@ void setup() {
   pixels.begin();
   pixels.clear();
   // Set initial NeoPixel based on starting voltage
-  updateNeoPixel(minVoltage);
+  currentVoltage = minVoltage;
+  updateNeoPixel(currentVoltage);
   
   // Initialize stimulation pin as output and set to LOW
   pinMode(STIM_PIN, OUTPUT);
@@ -138,7 +140,7 @@ void loop() {
     processCommand();
     stringComplete = false;
   }
-  delay(1000);
+  delay(50);
 }
 
 // Process command based on input string
@@ -173,6 +175,7 @@ void setVoltage(float requestedVoltage) {
   // Check if voltage is within range
   if (requestedVoltage >= minVoltage && requestedVoltage <= maxVoltage) {
     // Convert voltage to DAC value
+    currentVoltage = requestedVoltage;
     currentDacValue = voltageToDacValue(requestedVoltage);
     
     // Update DAC output
@@ -220,6 +223,10 @@ void runStimulation() {
   Serial.print("Starting stimulation at ");
   Serial.print(stimFrequency);
   Serial.println("Hz for 1 second");
+
+  // change color to indicate activation
+  pixels.setPixelColor(0, pixels.Color(127, 0, 0));
+  pixels.show();
   
   // Calculate timing for the requested frequency
   unsigned long periodMicros = 1000000 / stimFrequency;  // Period in microseconds
@@ -244,8 +251,8 @@ void runStimulation() {
   
   // Ensure pin is LOW when complete
   digitalWrite(STIM_PIN, LOW);
-  
   Serial.println("Stimulation complete");
+  updateNeoPixel(currentVoltage);
 }
 
 // Helper function to convert voltage to DAC value
