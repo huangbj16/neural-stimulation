@@ -24,7 +24,7 @@ bool deviceConnected = false;
 // DAC channel definition
 const dac_channel_t dacChannel = DAC_CHANNEL_1; // DAC1 is on GPIO25
 // Min and max voltage parameters
-const float minVoltage = 1.0; // Minimum output voltage
+const float minVoltage = 0.0; // Minimum output voltage
 const float maxVoltage = 3.0; // Maximum output voltage
 // ESP32 DAC reference voltage
 const float dacRefVoltage = 3.3; // ESP32 reference voltage is 3.3V
@@ -44,7 +44,7 @@ Adafruit_NeoPixel pixels(NEOPIXEL_COUNT, NEOPIXEL_PIN, NEO_GRB + NEO_KHZ800);
 // Stimulation control
 #define STIM_PIN 12        // GPIO12 for stimulation control
 const int minFrequency = 1;    // Minimum stimulation frequency in Hz
-const int maxFrequency = 2000; // Maximum stimulation frequency in Hz
+const int maxFrequency = 2500; // Maximum stimulation frequency in Hz
 int stimFrequency = 100;   // Default stimulation frequency in Hz
 
 // String to store incoming serial data

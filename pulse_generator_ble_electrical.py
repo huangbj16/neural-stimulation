@@ -65,14 +65,14 @@ class BLEControllerGUI(QMainWindow):
         voltage_layout = QHBoxLayout()
         voltage_layout.addWidget(QLabel("Voltage:"))
         self.voltage_slider = QSlider(Qt.Orientation.Horizontal)
-        self.voltage_slider.setRange(100, 300)  # Assuming voltage range 1-3V
-        self.voltage_slider.setValue(100)  # Default value from example
+        self.voltage_slider.setRange(0, 300)  # Assuming voltage range 1-3V
+        self.voltage_slider.setValue(0)  # Default value from example
         self.voltage_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
         self.voltage_slider.setTickInterval(10)
         self.voltage_slider.valueChanged.connect(self.update_voltage_display)
         self.voltage_slider.sliderReleased.connect(self.send_voltage_command)
         
-        self.voltage_value = QLabel("1V")
+        self.voltage_value = QLabel("0V")
         voltage_layout.addWidget(self.voltage_slider)
         voltage_layout.addWidget(self.voltage_value)
         controls_layout.addLayout(voltage_layout)
@@ -81,7 +81,7 @@ class BLEControllerGUI(QMainWindow):
         freq_layout = QHBoxLayout()
         freq_layout.addWidget(QLabel("Frequency:"))
         self.freq_slider = QSlider(Qt.Orientation.Horizontal)
-        self.freq_slider.setRange(1, 2000)  # Assuming frequency range 1-2000Hz
+        self.freq_slider.setRange(1, 2500)  # Assuming frequency range 1-2000Hz
         self.freq_slider.setValue(100)  # Default value from example
         self.freq_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
         self.freq_slider.setTickInterval(100)
