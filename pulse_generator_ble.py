@@ -5,12 +5,13 @@ from bleak import BleakScanner, BleakClient
 CHARACTERISTIC_UUID = 'f22535de-5375-44bd-8ca9-d0ea9ff9e410'
 CONTROL_UNIT_NAME = 'ESP32-S3 Pulse Generator'
 
-def level_to_bytearray(level):
+def level_to_bytearray(level, freq):
     """
-    Convert an integer level to a bytearray for BLE transmission.
+    Convert an integer level and an integer frequency to a bytearray for BLE transmission.
     
     Args:
         level (int): The level value (0-255) to be transmitted
+        freq (int): The frequency value (0-255) to be transmitted
         
         
     Returns:
@@ -20,16 +21,24 @@ def level_to_bytearray(level):
     if not isinstance(level, int):
         raise TypeError("Level must be an integer")
     
-    if level <= 0 or level > 10:
-        raise ValueError("Level must be between 1 and 10 (uint8_t range)")
+    if level <= 0 or level > 100:
+        raise ValueError("Level must be between 1 and 100 (uint8_t range)")
     
+    # Ensure freq is within the valid uint8_t range (0-255)
+    if not isinstance(freq, int):
+        raise TypeError("Frequency must be an integer")
+    
+    if freq <= 0 or freq > 100:
+        raise ValueError("Frequency must be between 1 and 100 (uint8_t range)")
+        
     # Create a bytearray with a single byte containing the level value
-    return bytearray([level])
+    return bytearray([level, freq])
 
 async def setMotor(client):
     while True:
-        level = int(input('what is the level you want to trigger (1-10)?'))
-        command = level_to_bytearray(level)
+        level = int(input('what is the level you want to trigger (1-100)?'))
+        freq = int(input('what is the frequency you want to trigger (1-100)?'))
+        command = level_to_bytearray(level, freq)
         await client.write_gatt_char(CHARACTERISTIC_UUID, command)
 
 async def main():

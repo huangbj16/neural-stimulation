@@ -4,7 +4,8 @@ import threading
 import time
 
 CMD_VOLTAGE = "volt"
-CMD_FREQUENCY = "freq"
+CMD_FREQUENCY1 = "freq1"
+CMD_FREQUENCY2 = "freq2"
 CMD_START = "start"
 
 class python_ble_api:
