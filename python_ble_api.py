@@ -7,6 +7,8 @@ CMD_VOLTAGE = "volt"
 CMD_FREQUENCY1 = "freq1"
 CMD_FREQUENCY2 = "freq2"
 CMD_START = "start"
+CMD_PULSE = "pulse"
+CMD_REPEAT = "freq"
 
 class python_ble_api:
 
